@@ -122,8 +122,8 @@ bot = telebot.TeleBot(args.token)
 
 def is_user_message(message):
     """ Returns if a message is from the owner of the bot comparing it to the user id provided on startup. """
-    id = (message.chat.id, " ")
-    return id in args.id
+    id = message.chat.id
+    return id in (args.id, " ")
 
 
 @bot.message_handler(func=is_user_message, commands=['status'])

@@ -52,7 +52,8 @@ except KeyError as key_error:
         exit(1)
 
 try:
-    args.user_id = os.environ[_ENV_TELEGRAM_USER_ID]
+    user_id = 1
+    args.user_id = int(os.getenv('TELEGRAM_USER_ID',user_id))
 except KeyError as key_error:
     if not args.user_id:
         LOG.critical(

@@ -36,7 +36,7 @@ parser.add_argument("--token", type=str,
 parser.add_argument("--proxy", help="Use a proxy to connect to Telegram. Format: "
                                     "<protocol>://<host>:<port>. For example: http://192.168.1.1:7890"
                     , default=None)
-parser.add_argument("--id", type=str, help="Telegram ID of the bot owner.", default=None)
+parser.add_argument("--user_id", type=int, help="Telegram ID of the bot owner.", default=None)
 args = parser.parse_args()
 
 logger.set_level(args.verbosity)
@@ -52,11 +52,11 @@ except KeyError as key_error:
         exit(1)
 
 try:
-    args.id = os.environ[_ENV_TELEGRAM_USER_ID]
+    args.user_id = os.environ[_ENV_TELEGRAM_USER_ID]
 except KeyError as key_error:
-    if not args.id:
+    if not args.user_id:
         LOG.critical(
-            "No telegram user ID provided. Please do so using --id argument or %s environment variable.",
+            "No telegram user ID provided. Please do so using --user_id argument or %s environment variable.",
             _ENV_TELEGRAM_USER_ID)
         exit(1)
 try:
@@ -81,6 +81,7 @@ except KeyError as key_error:
     pass
 
 args.token = args.token.strip()
+args.user_id = args.user_id
 args.host = args.host.strip()
 args.port = args.port.strip()
 if args.password:
@@ -92,7 +93,7 @@ if args.proxy:
 LOG.info("Starting up bot...")
 LOG.debug("Telegram token: %s", args.token)
 LOG.debug("Telegram Proxy %s", args.proxy)
-LOG.debug("User ID: %s", args.id)
+LOG.debug("User ID: %s", args.user_id)
 LOG.debug("ASF IPC host: %s", args.host)
 LOG.debug("ASF IPC port: %s", args.port)
 
@@ -122,8 +123,7 @@ bot = telebot.TeleBot(args.token)
 
 def is_user_message(message):
     """ Returns if a message is from the owner of the bot comparing it to the user id provided on startup. """
-    id = message.chat.id
-    return id == args.id
+    return message.chat.id == args.user_id
 
 
 @bot.message_handler(func=is_user_message, commands=['status'])

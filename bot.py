@@ -16,7 +16,7 @@ _REGEX_COMMAND_BOT_ARGS = r'^[/!]\w+\s*(?P<bot>\w+)?\s+(?P<arg>.*)'
 _REGEX_COMMAND_RAW = r'^[/!](?P<input>(?P<command>\w+).*)'
 _REGEX_COMMAND = r'^[/!]\w+\s*(?P<bot>\w+)?'
 _ENV_TELEGRAM_BOT_TOKEN = "TELEGRAM_BOT_TOKEN"
-_ENV_TELEGRAM_USER_ALIAS = "TELEGRAM_USER_ALIAS"
+_ENV_TELEGRAM_USER_ID = "TELEGRAM_USER_ID"
 _ENV_TELEGRAM_PROXY = "TELEGRAM_PROXY"
 _ENV_ASF_IPC_HOST = "ASF_IPC_HOST"
 _ENV_ASF_IPC_PORT = "ASF_IPC_PORT"
@@ -36,7 +36,7 @@ parser.add_argument("--token", type=str,
 parser.add_argument("--proxy", help="Use a proxy to connect to Telegram. Format: "
                                     "<protocol>://<host>:<port>. For example: http://192.168.1.1:7890"
                     , default=None)
-parser.add_argument("--alias", type=str, help="Telegram alias of the bot owner.", default=None)
+parser.add_argument("--id", type=str, help="Telegram ID of the bot owner.", default=None)
 args = parser.parse_args()
 
 logger.set_level(args.verbosity)
@@ -52,12 +52,12 @@ except KeyError as key_error:
         exit(1)
 
 try:
-    args.alias = os.environ[_ENV_TELEGRAM_USER_ALIAS]
+    args.id = os.environ[_ENV_TELEGRAM_USER_ID]
 except KeyError as key_error:
-    if not args.alias:
+    if not args.id:
         LOG.critical(
-            "No telegram user alias provided. Please do so using --alias argument or %s environment variable.",
-            _ENV_TELEGRAM_USER_ALIAS)
+            "No telegram user ID provided. Please do so using --id argument or %s environment variable.",
+            _ENV_TELEGRAM_USER_ID)
         exit(1)
 try:
     args.proxy = os.environ[_ENV_TELEGRAM_PROXY]
@@ -81,7 +81,7 @@ except KeyError as key_error:
     pass
 
 args.token = args.token.strip()
-args.alias = [alias.replace('@', '').strip() for alias in args.alias.split(',')]
+args.id = id
 args.host = args.host.strip()
 args.port = args.port.strip()
 if args.password:
@@ -93,7 +93,7 @@ if args.proxy:
 LOG.info("Starting up bot...")
 LOG.debug("Telegram token: %s", args.token)
 LOG.debug("Telegram Proxy %s", args.proxy)
-LOG.debug("User alias: %s", args.alias)
+LOG.debug("User ID: %s", args.id)
 LOG.debug("ASF IPC host: %s", args.host)
 LOG.debug("ASF IPC port: %s", args.port)
 
@@ -122,9 +122,9 @@ bot = telebot.TeleBot(args.token)
 
 
 def is_user_message(message):
-    """ Returns if a message is from the owner of the bot comparing it to the user alias provided on startup. """
-    username = message.chat.username
-    return username in args.alias
+    """ Returns if a message is from the owner of the bot comparing it to the user id provided on startup. """
+    id = message.chat.id
+    return id in args.id
 
 
 @bot.message_handler(func=is_user_message, commands=['status'])
@@ -199,8 +199,8 @@ def check_for_cdkeys(message):
         response = asf_connector.bot_redeem('ASF', cdkeys)
         reply_to(message, "<code>" + str(response) + "</code>")
     else:
-        LOG.debug("Bypassed message: %s \n from user alias %s.",
-                  message.text, message.chat.username)
+        LOG.debug("Bypassed message: %s \n from user ID %s.",
+                  message.text, message.chat.id)
 
 
 def reply_to(message, text, sanitize=False, **kwargs):

@@ -81,7 +81,6 @@ except KeyError as key_error:
     pass
 
 args.token = args.token.strip()
-args.id = id
 args.host = args.host.strip()
 args.port = args.port.strip()
 if args.password:

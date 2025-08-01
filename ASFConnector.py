@@ -74,7 +74,7 @@ class ASFConnector:
     def bot_redeem(self, bot, keys):
         """ Redeems cd-keys on given bot. """
         LOG.debug('bot_redeem: bot {}, keys {}'.format(bot, keys))
-        assert type(keys) is set or type(keys) is str
+        assert isinstance(keys, (list, set, str))
         resource = '/Bot/' + bot + '/Redeem'
         if type(keys) is str:
             payload_keys = [keys]
